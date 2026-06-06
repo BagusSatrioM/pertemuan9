@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nim       String   @unique
+  nama      String
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model CategoryEvent {
+  id          Int      @id @default(autoincrement())
+  nama        String
+  deskripsi   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  events      Event[]
+
+  @@map("category_events")
+}
+
+model Pembicara {
+  id          Int      @id @default(autoincrement())
+  nama        String
+  email       String   @unique
+  bio         String?  @db.Text
+  foto        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  events      Event[]
+
+  @@map("speakers")
+}
+
+model Event {
+  id            Int           @id @default(autoincrement())
+  nama          String
+  deskripsi     String?       @db.Text
+  tanggal       DateTime
+  lokasi        String
+  kapasitas     Int
+  categoryId    Int
+  pembicaraId   Int
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  category      CategoryEvent @relation(fields: [categoryId], references: [id])
+  pembicara     Pembicara     @relation(fields: [pembicaraId], references: [id])
+
+  @@map("events")
+}
